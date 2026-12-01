@@ -73,6 +73,7 @@ class _PlayfulMascotState extends State<PlayfulMascot>
   int _speakToken = 0;
 
   Offset _position = Offset.zero;
+  final ValueNotifier<Offset> _positionListenable = ValueNotifier(Offset.zero);
   Offset _origin = Offset.zero;
   Offset _target = Offset.zero;
   Size _bounds = Size.zero;
@@ -139,34 +140,33 @@ class _PlayfulMascotState extends State<PlayfulMascot>
     );
     _moveController = AnimationController(vsync: this)
       ..addListener(() {
-        setState(() {
-          _position = Offset.lerp(
-            _origin,
-            _target,
-            Curves.easeInOutSine.transform(_moveController.value),
-          )!;
-        });
+        _position = Offset.lerp(
+          _origin,
+          _target,
+          Curves.easeInOutSine.transform(_moveController.value),
+        )!;
+        _positionListenable.value = _position;
       });
     _eyeController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 500),
-    )..addListener(() => setState(() {}));
+    );
     _mouthController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 120),
-    )..addListener(() => setState(() {}));
+    );
     _tiltController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 400),
-    )..addListener(() => setState(() {}));
+    );
     _stretchController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 500),
-    )..addListener(() => setState(() {}));
+    );
     _hopController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 260),
-    )..addListener(() => setState(() {}));
+    );
 
     _scheduleBlink();
   }
@@ -191,6 +191,7 @@ class _PlayfulMascotState extends State<PlayfulMascot>
     _tiltController.dispose();
     _stretchController.dispose();
     _hopController.dispose();
+    _positionListenable.dispose();
     _blinkTimer?.cancel();
     _typeTimer?.cancel();
     _talkFlapTimer?.cancel();
@@ -604,76 +605,90 @@ class _PlayfulMascotState extends State<PlayfulMascot>
             widget.topSafeArea + _idleTarget.dy * 40);
         _origin = _position;
         _target = _position;
+        _positionListenable.value = _position;
         WidgetsBinding.instance
             .addPostFrameCallback((_) => _playSection(widget.section));
       }
 
       const bubbleWidth = 170.0;
-      final roomOnRight = _bounds.width - (_position.dx + widget.size);
-      final bubbleLeft = (roomOnRight >= bubbleWidth + 16
-              ? _position.dx + widget.size + 8
-              : _position.dx - bubbleWidth - 8)
-          .clamp(8.0, max(_bounds.width - bubbleWidth - 8, 8.0));
-      final bubbleTop = (_position.dy - 8)
-          .clamp(widget.topSafeArea - 20, max(_bounds.height - 70, 0.0));
-      final hopOffsetY = -_hop * widget.size * 0.5;
-
       return Listener(
         behavior: HitTestBehavior.translucent,
         onPointerHover: (event) => _followPointer(event.localPosition),
-        child: Stack(
-          children: [
-          Positioned(
-            left: _position.dx,
-            top: _position.dy + hopOffsetY,
-            child: GestureDetector(
-              onTap: _onTap,
-              child: AnimatedBuilder(
-                animation: Listenable.merge([
-                  _breathController,
-                  _flightController,
-                  _reactController,
-                ]),
-                builder: (context, _) => CustomPaint(
-                  size: Size(widget.size * 1.5, widget.size * 1.5),
-                  painter: _MorphPainter(
-                    wobble: _breathController.value,
-                    hoverPhase: _flightController.value * 2 * pi,
-                    squish: _reactController.value,
-                    color: widget.color,
-                    eyeOffset: _eyeOffset,
-                    mouthOpenness: _mouthOpenness,
-                    blink: _blinking || _sleeping,
-                    winkRight: _winkingRight,
-                    tilt: _tilt,
-                    stretch: _stretch,
-                    bodySize: widget.size,
-                    facingAway: _facingAway,
+        child: ValueListenableBuilder<Offset>(
+          valueListenable: _positionListenable,
+          builder: (context, position, _) {
+            final roomOnRight = _bounds.width - (position.dx + widget.size);
+            final bubbleLeft = (roomOnRight >= bubbleWidth + 16
+                    ? position.dx + widget.size + 8
+                    : position.dx - bubbleWidth - 8)
+                .clamp(8.0, max(_bounds.width - bubbleWidth - 8, 8.0));
+            final bubbleTop = (position.dy - 8)
+                .clamp(widget.topSafeArea - 20, max(_bounds.height - 70, 0.0));
+
+            return Stack(
+              children: [
+                AnimatedBuilder(
+                  animation: _hopController,
+                  builder: (context, _) => Positioned(
+                    left: position.dx,
+                    top: position.dy - _hop * widget.size * 0.5,
+                    child: GestureDetector(
+                      onTap: _onTap,
+                      child: RepaintBoundary(
+                        child: AnimatedBuilder(
+                          animation: Listenable.merge([
+                            _breathController,
+                            _flightController,
+                            _reactController,
+                            _eyeController,
+                            _mouthController,
+                            _tiltController,
+                            _stretchController,
+                          ]),
+                          builder: (context, _) => CustomPaint(
+                            size: Size(widget.size * 1.5, widget.size * 1.5),
+                            painter: _MorphPainter(
+                              wobble: _breathController.value,
+                              hoverPhase: _flightController.value * 2 * pi,
+                              squish: _reactController.value,
+                              color: widget.color,
+                              eyeOffset: _eyeOffset,
+                              mouthOpenness: _mouthOpenness,
+                              blink: _blinking || _sleeping,
+                              winkRight: _winkingRight,
+                              tilt: _tilt,
+                              stretch: _stretch,
+                              bodySize: widget.size,
+                              facingAway: _facingAway,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ),
-          ),
-          if (_sleeping)
-            Positioned(
-              left: _position.dx + widget.size * 0.7,
-              top: _position.dy - 22,
-              child: _ZzzOverlay(phase: _flightController),
-            ),
-          if (_speech != null)
-            AnimatedPositioned(
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.easeOutBack,
-              left: bubbleLeft.toDouble(),
-              top: bubbleTop.toDouble(),
-              child: AnimatedOpacity(
-                opacity: _bubbleVisible ? 1 : 0,
-                duration: const Duration(milliseconds: 280),
-                curve: Curves.easeOut,
-                child: _SpeechBubble(text: _speech!, width: bubbleWidth),
-              ),
-            ),
-          ],
+                if (_sleeping)
+                  Positioned(
+                    left: position.dx + widget.size * 0.7,
+                    top: position.dy - 22,
+                    child: _ZzzOverlay(phase: _flightController),
+                  ),
+                if (_speech != null)
+                  AnimatedPositioned(
+                    duration: const Duration(milliseconds: 300),
+                    curve: Curves.easeOutBack,
+                    left: bubbleLeft.toDouble(),
+                    top: bubbleTop.toDouble(),
+                    child: AnimatedOpacity(
+                      opacity: _bubbleVisible ? 1 : 0,
+                      duration: const Duration(milliseconds: 280),
+                      curve: Curves.easeOut,
+                      child: _SpeechBubble(text: _speech!, width: bubbleWidth),
+                    ),
+                  ),
+              ],
+            );
+          },
         ),
       );
     },
