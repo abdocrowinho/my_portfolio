@@ -197,10 +197,9 @@ class _PortfolioPageState extends State<PortfolioPage>
               ),
             ),
             Positioned.fill(
-              // Isolate mascot painting from the portfolio content underneath.
-              child: RepaintBoundary(
-                child: PlayfulMascot(section: _mascotSection),
-              ),
+              // The mascot's own CustomPaint has a tight repaint boundary.
+              // Avoid a second full-viewport compositing layer here.
+              child: PlayfulMascot(section: _mascotSection),
             ),
           ],
         ),
