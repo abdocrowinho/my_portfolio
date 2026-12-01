@@ -40,7 +40,7 @@
   <style>
     html, body { margin: 0; height: 100%; background: #090D16; }
     #splash { position: fixed; inset: 0; z-index: 10; overflow: hidden; background: radial-gradient(ellipse at 50% 42%, #0f1c26 0%, #090D16 65%); color: #F4F7FB;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; transition: opacity .5s ease; }
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; transition: opacity .8s ease; }
     #splash.hide { opacity: 0; pointer-events: none; }
     #splash canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
     @keyframes fadein { to { opacity: 1; } }
@@ -102,15 +102,25 @@
       }
       window.__render = render; rs(); window.addEventListener('resize', rs);
       var t0 = null, reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-      function frame(now) { if (window.__manual) return; if (t0 === null) t0 = now; render((now - t0) / 1000); if (document.getElementById('splash')) requestAnimationFrame(frame); }
-      if (reduce) render(3); else requestAnimationFrame(frame);
+      // Intro completion is measured on the ANIMATION's own clock (rAF time),
+      // not wall time: if the tab is throttled or hidden, rAF pauses and the
+      // intro has genuinely not finished playing yet.
+      window.__introDone = false;
+      function frame(now) { if (window.__manual) return; if (t0 === null) t0 = now; var tt = (now - t0) / 1000; render(tt); if (tt >= 2.7) window.__introDone = true; if (document.getElementById('splash')) requestAnimationFrame(frame); }
+      if (reduce) { render(3); window.__introDone = true; } else requestAnimationFrame(frame);
     })();
-    // Remove the loading screen once Flutter has drawn its first frame.
+    // Reveal Home only when BOTH the app has drawn its first frame AND the
+    // intro animation has finished playing; then fade out gradually.
     window.addEventListener('flutter-first-frame', function () {
-      var el = document.getElementById('splash');
-      if (!el) return;
-      el.classList.add('hide');
-      setTimeout(function () { el.remove(); }, 600);
+      var poll = setInterval(function () { if (window.__introDone) finish(); }, 100);
+      var safety = setTimeout(finish, 15000); // failure guard only; the intro normally completes in 2.7s
+      function finish() {
+        clearInterval(poll); clearTimeout(safety);
+        var el = document.getElementById('splash');
+        if (!el || el.classList.contains('hide')) return;
+        el.classList.add('hide');
+        setTimeout(function () { el.remove(); }, 900);
+      }
     });
   </script>
   <script src="flutter_bootstrap.js" async></script>
