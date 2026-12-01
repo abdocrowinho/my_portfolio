@@ -102,26 +102,41 @@
       }
       window.__render = render; rs(); window.addEventListener('resize', rs);
       var t0 = null, reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-      // Intro completion is measured on the ANIMATION's own clock (rAF time),
-      // not wall time: if the tab is throttled or hidden, rAF pauses and the
-      // intro has genuinely not finished playing yet.
+      // Intro completion uses its own animation clock and is never shortened
+      // because Flutter or portfolio data happens to finish loading early.
       window.__introDone = false;
-      function frame(now) { if (window.__manual) return; if (t0 === null) t0 = now; var tt = (now - t0) / 1000; render(tt); if (tt >= 2.7) window.__introDone = true; if (document.getElementById('splash')) requestAnimationFrame(frame); }
-      if (reduce) { render(3); window.__introDone = true; } else requestAnimationFrame(frame);
-    })();
-    // Reveal Home only when BOTH the app has drawn its first frame AND the
-    // intro animation has finished playing; then fade out gradually.
-    window.addEventListener('flutter-first-frame', function () {
-      var poll = setInterval(function () { if (window.__introDone) finish(); }, 100);
-      var safety = setTimeout(finish, 15000); // failure guard only; the intro normally completes in 2.7s
-      function finish() {
-        clearInterval(poll); clearTimeout(safety);
+      window.__flutterFirstFrame = false;
+      window.__portfolioHomeReady = false;
+      function maybeFinishSplash() {
+        if (!window.__introDone || !window.__flutterFirstFrame || !window.__portfolioHomeReady) return;
         var el = document.getElementById('splash');
         if (!el || el.classList.contains('hide')) return;
         el.classList.add('hide');
         setTimeout(function () { el.remove(); }, 900);
       }
-    });
+      function frame(now) {
+        if (window.__manual) return;
+        if (t0 === null) t0 = now;
+        var tt = (now - t0) / 1000;
+        render(tt);
+        if (tt >= 2.7) {
+          window.__introDone = true;
+          maybeFinishSplash();
+        }
+        if (document.getElementById('splash')) requestAnimationFrame(frame);
+      }
+      if (reduce) { render(3); window.__introDone = true; }
+      else requestAnimationFrame(frame);
+      window.addEventListener('flutter-first-frame', function () {
+        window.__flutterFirstFrame = true;
+        maybeFinishSplash();
+      });
+      window.addEventListener('portfolio-home-ready', function () {
+        window.__portfolioHomeReady = true;
+        maybeFinishSplash();
+      });
+      maybeFinishSplash();
+    })();
   </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
