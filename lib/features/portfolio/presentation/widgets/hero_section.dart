@@ -5,6 +5,7 @@ import 'package:abdelrhman_protfolio/core/utils/cv_downloader.dart';
 import 'package:abdelrhman_protfolio/features/portfolio/presentation/content/portfolio_content.dart';
 import 'package:abdelrhman_protfolio/features/portfolio/presentation/widgets/animated_portrait.dart';
 import 'package:abdelrhman_protfolio/core/widgets/terminal_typewriter.dart';
+import 'package:abdelrhman_protfolio/core/widgets/ticker_visibility_gate.dart';
 import 'package:flutter/material.dart';
 
 import 'animation_helper/stagger_Effect.dart';
@@ -35,12 +36,14 @@ class HeroSection extends StatelessWidget {
         const _AvailabilityBadge(),
         Text('Abdelrhman\nOsama.', style: titleStyle),
         const Text('Android Developer · Kotlin · Jetpack Compose · Flutter'),
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 650),
-          child: TerminalTypewriter(
+        TickerVisibilityGate(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 650),
+            child: TerminalTypewriter(
             text:
             '${PortfolioContent.title}. '
                 'I turn complex product ideas into reliable, thoughtful experiences.',
+            ),
           ),
         ),
         Wrap(
@@ -104,11 +107,13 @@ class HeroSection extends StatelessWidget {
       ),
     );
 
-    final portrait = StaggerReveal(
-      effect: StaggerEffect.scaleFade,
-      duration: const Duration(milliseconds: 700),
-      children: const [AnimatedPortrait()],
-      builder: (context, animated) => animated.first,
+    final portrait = TickerVisibilityGate(
+      child: StaggerReveal(
+        effect: StaggerEffect.scaleFade,
+        duration: const Duration(milliseconds: 700),
+        children: const [AnimatedPortrait()],
+        builder: (context, animated) => animated.first,
+      ),
     );
 
     return Padding(
