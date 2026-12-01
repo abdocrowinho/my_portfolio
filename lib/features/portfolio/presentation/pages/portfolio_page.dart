@@ -1,5 +1,6 @@
 // Composes the public portfolio beneath a fixed navigation bar with section reveal transitions.
 import 'dart:async';
+import 'dart:html' as html;
 
 import 'package:abdelrhman_protfolio/core/di/service_locator.dart';
 import 'package:abdelrhman_protfolio/core/theme/app_colors.dart';
@@ -129,7 +130,15 @@ class _PortfolioPageState extends State<PortfolioPage>
   Widget build(BuildContext context) => BlocProvider(
     create: (_) =>
     serviceLocator<PortfolioViewModel>()..handle(const LoadProjects()),
-    child: Scaffold(
+    child: BlocListener<PortfolioViewModel, PortfolioState>(
+      listenWhen: (previous, current) =>
+          current is! PortfolioInitial && current is! PortfolioLoading,
+      listener: (context, state) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          html.window.dispatchEvent(html.Event('portfolio-home-ready'));
+        });
+      },
+      child: Scaffold(
       body: SafeArea(
         // Pauses every ticker on the page while the tab/app is hidden.
         child: TickerMode(
@@ -212,15 +221,18 @@ class _PortfolioPageState extends State<PortfolioPage>
               ),
             ),
             Positioned.fill(
-              // Muted only during active scrolling; fully alive otherwise.
-              child: TickerMode(
-                enabled: !_scrolling,
-                child: PlayfulMascot(section: _mascotSection),
+              // Isolate mascot painting from the portfolio content underneath.
+              child: RepaintBoundary(
+                child: TickerMode(
+                  enabled: !_scrolling,
+                  child: PlayfulMascot(section: _mascotSection),
+                ),
               ),
             ),
           ],
         ),
         ),
+      ),
       ),
     ),
   );
