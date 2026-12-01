@@ -1,5 +1,4 @@
 // Composes the public portfolio beneath a fixed navigation bar with section reveal transitions.
-import 'dart:async';
 import 'dart:html' as html;
 
 import 'package:abdelrhman_protfolio/core/di/service_locator.dart';
@@ -35,9 +34,7 @@ class _PortfolioPageState extends State<PortfolioPage>
   final _sectionKeys = List.generate(6, (_) => GlobalKey());
   bool _isManagementMode = false;
   MascotSection _mascotSection = MascotSection.none;
-  bool _scrolling = false;
   bool _appResumed = true;
-  Timer? _scrollIdleTimer;
 
   static const _mascotSectionMap = {
     0: MascotSection.hero,
@@ -51,15 +48,12 @@ class _PortfolioPageState extends State<PortfolioPage>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _scrollController.addListener(_updateMascotSection);
     WidgetsBinding.instance.addPostFrameCallback((_) => _updateMascotSection());
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _scrollIdleTimer?.cancel();
-    _scrollController.removeListener(_updateMascotSection);
     _scrollController.dispose();
     super.dispose();
   }
@@ -68,22 +62,6 @@ class _PortfolioPageState extends State<PortfolioPage>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     final resumed = state == AppLifecycleState.resumed;
     if (resumed != _appResumed) setState(() => _appResumed = resumed);
-  }
-
-  // Freezes ambient mascot animation while the page is actively scrolling so
-  // scroll gestures never compete with the mascot's repaint loop. The mascot
-  // comes back to life ~350ms after scrolling stops.
-  bool _onScrollNotification(ScrollNotification notification) {
-    if (notification.depth != 0) return false;
-    if (notification is ScrollStartNotification ||
-        notification is ScrollUpdateNotification) {
-      _scrollIdleTimer?.cancel();
-      if (!_scrolling) setState(() => _scrolling = true);
-      _scrollIdleTimer = Timer(const Duration(milliseconds: 350), () {
-        if (mounted) setState(() => _scrolling = false);
-      });
-    }
-    return false;
   }
 
   void _updateMascotSection() {
@@ -145,10 +123,8 @@ class _PortfolioPageState extends State<PortfolioPage>
           enabled: _appResumed,
           child: Stack(
           children: [
-            NotificationListener<ScrollNotification>(
-              onNotification: _onScrollNotification,
-              child: SingleChildScrollView(
-                controller: _scrollController,
+            SingleChildScrollView(
+              controller: _scrollController,
               child: ResponsiveContainer(
                 child: Padding(
                   padding: const EdgeInsets.only(top: 86),
@@ -207,7 +183,6 @@ class _PortfolioPageState extends State<PortfolioPage>
                   ),
                 ),
               ),
-              ),
             ),
             Positioned(
               top: 0,
@@ -223,10 +198,7 @@ class _PortfolioPageState extends State<PortfolioPage>
             Positioned.fill(
               // Isolate mascot painting from the portfolio content underneath.
               child: RepaintBoundary(
-                child: TickerMode(
-                  enabled: !_scrolling,
-                  child: PlayfulMascot(section: _mascotSection),
-                ),
+                child: PlayfulMascot(section: _mascotSection),
               ),
             ),
           ],
