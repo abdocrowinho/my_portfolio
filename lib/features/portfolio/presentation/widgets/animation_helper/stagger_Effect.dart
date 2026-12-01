@@ -39,6 +39,11 @@ class StaggerReveal extends StatefulWidget {
 class _StaggerRevealState extends State<StaggerReveal>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
+  // Stable AND unique per StaggerReveal instance: VisibilityDetector requires
+  // a unique key per detector, and a key derived from widget.hashCode changes
+  // on every rebuild (re-registering the detector). A State-owned UniqueKey is
+  // stable across rebuilds and unique across instances.
+  final Key _visKey = UniqueKey();
   bool _started = false;
 
   int get _totalMs =>
@@ -129,7 +134,7 @@ class _StaggerRevealState extends State<StaggerReveal>
 
   @override
   Widget build(BuildContext context) => VisibilityDetector(
-    key: ValueKey('stagger-reveal-${widget.hashCode}'),
+    key: _visKey,
     onVisibilityChanged: (info) {
       if (info.visibleFraction > widget.visibleThreshold) _start();
     },
