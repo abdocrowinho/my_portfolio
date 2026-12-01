@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
+
+    For more details:
+    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+
+    This is a placeholder for base href that will be replaced by the value of
+    the `--base-href` argument provided to `flutter build`.
+  -->
+  <base href="/my_portfolio_preview/">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="A new Flutter project.">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="abdelrhman_protfolio">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>abdelrhman_protfolio</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090D16">
+
+  <!-- Loading screen shown until Flutter draws its first frame: fine mint particles in
+       3D depth that assemble into the site's "AO." mark inside a rotating ring, with "Loading".
+       One small canvas + CSS (no images or libraries), about 6 KB. -->
+  <style>
+    html, body { margin: 0; height: 100%; background: #090D16; }
+    #splash { position: fixed; inset: 0; z-index: 10; overflow: hidden; background: radial-gradient(ellipse at 50% 42%, #0f1c26 0%, #090D16 65%); color: #F4F7FB;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; transition: opacity .8s ease; }
+    #splash.hide { opacity: 0; pointer-events: none; }
+    #splash canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    @keyframes fadein { to { opacity: 1; } }
+    #splash .label { position: absolute; left: 0; right: 0; top: 64%; text-align: center; opacity: 0; animation: fadein .9s ease-out 1.8s forwards; }
+    #splash .name { font-size: 30px; font-weight: 600; letter-spacing: .5px; }
+    #splash .sub { margin-top: 10px; font: 700 24px ui-monospace, Menlo, Consolas, monospace; color: #66E3C4; letter-spacing: 1px; }
+    #splash .dots b { font-weight: 700; animation: dot 1.2s infinite; opacity: .2; } #splash .dots b:nth-child(2) { animation-delay: .2s; } #splash .dots b:nth-child(3) { animation-delay: .4s; }
+    @keyframes dot { 30%, 60% { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { #splash .label { animation: none; opacity: 1; } }
+  </style>
+</head>
+<body>
+  <!--
+    You can customize the "flutter_bootstrap.js" script.
+    This is useful to provide a custom configuration to the Flutter loader
+    or to give the user feedback during the initialization process.
+
+    For more details:
+    * https://docs.flutter.dev/platform-integration/web/initialization
+  -->
+  <div id="splash">
+    <canvas id="fx"></canvas>
+    <div class="label"><div class="name">Abdelrhman Osama</div><div class="sub">Loading<span class="dots"><b>.</b><b>.</b><b>.</b></span></div></div>
+  </div>
+  <script>
+    // Fine particles in 3D depth; a cluster of them assembles into the mascot, then fades into it.
+    (function () {
+      var cv = document.getElementById('fx'), c = cv.getContext('2d'), W, H, D, cx, cy, k;
+      var seed = 7; function r() { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+      var A = [], B = [], i, oc = document.createElement('canvas'), o = oc.getContext('2d');
+      var cols = ['#66E3C4', '#66E3C4', '#9DF5DD', '#F4F7FB', '#66E3C4', '#4FB7FF'];
+      for (i = 0; i < 170; i++) A.push({ x: r() * 2.4 - 1.2, y: r() * 2.4 - 1.2, z: r(), s: .04 + r() * .07, p: r() * 6.28, q: r(), d: r() < .25, c: cols[(r() * cols.length) | 0] });
+      // targets: pixels of the "AO." text (units where the ring radius is 130) plus ring particles
+      oc.width = 300; oc.height = 150; o.fillStyle = '#fff'; o.font = '800 110px Roboto, -apple-system, "Segoe UI", sans-serif'; o.textAlign = 'center'; o.textBaseline = 'middle'; o.fillText('AO.', 150, 80);
+      var im = o.getImageData(0, 0, 300, 150).data, x, y;
+      for (y = 0; y < 150; y += 3) for (x = 0; x < 300; x += 3) if (im[(y * 300 + x) * 4 + 3] > 128) B.push({ tx: x - 150 + (r() - .5) * 2, ty: y - 75 + (r() - .5) * 2, sx: (r() - .5) * 2.2, sy: (r() - .5) * 2.2, d: r() * .6, g: r(), ring: 0 });
+      for (i = 0; i < 260; i++) { var an = i / 260 * 6.2832 + r() * .02; B.push({ a: an, tx: Math.cos(an) * 130, ty: Math.sin(an) * 130, sx: (r() - .5) * 2.2, sy: (r() - .5) * 2.2, d: r() * .6, g: r(), ring: 1 }); }
+      function rs() { D = Math.min(window.devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * D; cv.height = H * D;
+        cx = W / 2; cy = H * .4; k = Math.min(W * .74, 330) / 280; }
+      function cl(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+      function render(t) {
+        c.setTransform(D, 0, 0, D, 0, 0); c.clearRect(0, 0, W, H);
+        var fin = cl(t / .6), z, s, px, py, al;
+        for (i = 0; i < A.length; i++) { var p = A[i]; z = ((p.z - t * p.s) % 1 + 1) % 1; s = (1 / (z * 1.6 + .35)) * .7;
+          px = cx + (p.x * W * .45 + Math.sin(t * .6 + p.p) * 12) * s; py = cy + (p.y * H * .45 + Math.cos(t * .5 + p.p) * 10) * s;
+          al = Math.min(1, z * 5) * Math.min(1, (1 - z) * 3) * .85 * fin; if (al <= .02) continue;
+          c.globalAlpha = al; c.fillStyle = p.c; c.strokeStyle = p.c;
+          if (p.d) { var dx = px - cx, dy = py - cy, n = Math.sqrt(dx * dx + dy * dy) + 1; c.lineWidth = 1.4 * s + .3; c.beginPath(); c.moveTo(px, py); c.lineTo(px - dx / n * 7 * s, py - dy / n * 7 * s); c.stroke(); }
+          else { c.beginPath(); c.arc(px, py, (.8 + p.q * 1.2) * s, 0, 6.3); c.fill(); } }
+        var br = 1 + Math.sin(t * 1.6) * .012;
+        for (i = 0; i < B.length; i++) { var b = B[i], u = cl((t - .1 - b.d) / 1.3), e = 1 - Math.pow(1 - u, 3), w = (1 - e) * Math.sin(t * 3 + b.g * 6) * 18, tx = b.tx, ty = b.ty, sz = 2;
+          if (b.ring) { var th = b.a + t * .35 * e; tx = Math.cos(th) * 130 * br; ty = Math.sin(th) * 130 * br; al = .3 + .7 * (.5 + .5 * Math.cos(th - t * .35 - 1)); sz = 2.2; }
+          else al = .85 + .15 * Math.sin(t * 2 + b.g * 9);
+          px = cx + b.sx * W * .5 * (1 - e) + tx * k + w; py = cy + b.sy * H * .5 * (1 - e) + ty * k + w * .6;
+          c.globalAlpha = (.2 + .8 * e) * al; c.fillStyle = b.ring ? '#66E3C4' : '#9DF5DD'; c.fillRect(px - sz / 2, py - sz / 2, sz, sz); }
+        var ta = cl((t - 1.7) / .9);
+        if (ta > 0) { c.globalAlpha = ta * .92; c.fillStyle = '#66E3C4'; c.shadowColor = 'rgba(102,227,196,.6)'; c.shadowBlur = 18; c.font = '800 ' + (110 * k) + 'px Roboto, -apple-system, "Segoe UI", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('AO.', cx, cy + 5 * k); c.shadowBlur = 0; }
+        c.globalAlpha = 1;
+      }
+      window.__render = render; rs(); window.addEventListener('resize', rs);
+      var t0 = null, reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      // Intro completion uses its own animation clock and is never shortened
+      // because Flutter or portfolio data happens to finish loading early.
+      window.__introDone = false;
+      window.__flutterFirstFrame = false;
+      window.__portfolioHomeReady = false;
+      function maybeFinishSplash() {
+        if (!window.__introDone || !window.__flutterFirstFrame || !window.__portfolioHomeReady) return;
+        var el = document.getElementById('splash');
+        if (!el || el.classList.contains('hide')) return;
+        el.classList.add('hide');
+        setTimeout(function () { el.remove(); }, 900);
+      }
+      function frame(now) {
+        if (window.__manual) return;
+        if (t0 === null) t0 = now;
+        var tt = (now - t0) / 1000;
+        render(tt);
+        if (tt >= 2.7) {
+          window.__introDone = true;
+          maybeFinishSplash();
+        }
+        if (document.getElementById('splash')) requestAnimationFrame(frame);
+      }
+      if (reduce) { render(3); window.__introDone = true; }
+      else requestAnimationFrame(frame);
+      window.addEventListener('flutter-first-frame', function () {
+        window.__flutterFirstFrame = true;
+        maybeFinishSplash();
+      });
+      window.addEventListener('portfolio-home-ready', function () {
+        window.__portfolioHomeReady = true;
+        maybeFinishSplash();
+      });
+      maybeFinishSplash();
+    })();
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
