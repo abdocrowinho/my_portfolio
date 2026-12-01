@@ -23,7 +23,7 @@ jobs:
           channel: stable
 
       - name: Build
-        run: flutter build web --release --base-href "/my_portfolio/"
+        run: flutter build web --release --base-href "/my_portfolio_preview/"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
