@@ -1,4 +1,6 @@
 // Composes the public portfolio beneath a fixed navigation bar with section reveal transitions.
+import 'dart:async';
+
 import 'package:abdelrhman_protfolio/core/di/service_locator.dart';
 import 'package:abdelrhman_protfolio/core/theme/app_colors.dart';
 import 'package:abdelrhman_protfolio/core/widgets/responsive_container.dart';
@@ -26,11 +28,15 @@ class PortfolioPage extends StatefulWidget {
   State<PortfolioPage> createState() => _PortfolioPageState();
 }
 
-class _PortfolioPageState extends State<PortfolioPage> {
+class _PortfolioPageState extends State<PortfolioPage>
+    with WidgetsBindingObserver {
   final _scrollController = ScrollController();
   final _sectionKeys = List.generate(6, (_) => GlobalKey());
   bool _isManagementMode = false;
   MascotSection _mascotSection = MascotSection.none;
+  bool _scrolling = false;
+  bool _appResumed = true;
+  Timer? _scrollIdleTimer;
 
   static const _mascotSectionMap = {
     0: MascotSection.hero,
@@ -43,15 +49,40 @@ class _PortfolioPageState extends State<PortfolioPage> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _scrollController.addListener(_updateMascotSection);
     WidgetsBinding.instance.addPostFrameCallback((_) => _updateMascotSection());
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _scrollIdleTimer?.cancel();
     _scrollController.removeListener(_updateMascotSection);
     _scrollController.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final resumed = state == AppLifecycleState.resumed;
+    if (resumed != _appResumed) setState(() => _appResumed = resumed);
+  }
+
+  // Freezes ambient mascot animation while the page is actively scrolling so
+  // scroll gestures never compete with the mascot's repaint loop. The mascot
+  // comes back to life ~350ms after scrolling stops.
+  bool _onScrollNotification(ScrollNotification notification) {
+    if (notification.depth != 0) return false;
+    if (notification is ScrollStartNotification ||
+        notification is ScrollUpdateNotification) {
+      _scrollIdleTimer?.cancel();
+      if (!_scrolling) setState(() => _scrolling = true);
+      _scrollIdleTimer = Timer(const Duration(milliseconds: 350), () {
+        if (mounted) setState(() => _scrolling = false);
+      });
+    }
+    return false;
   }
 
   void _updateMascotSection() {
@@ -100,10 +131,15 @@ class _PortfolioPageState extends State<PortfolioPage> {
     serviceLocator<PortfolioViewModel>()..handle(const LoadProjects()),
     child: Scaffold(
       body: SafeArea(
-        child: Stack(
+        // Pauses every ticker on the page while the tab/app is hidden.
+        child: TickerMode(
+          enabled: _appResumed,
+          child: Stack(
           children: [
-            SingleChildScrollView(
-              controller: _scrollController,
+            NotificationListener<ScrollNotification>(
+              onNotification: _onScrollNotification,
+              child: SingleChildScrollView(
+                controller: _scrollController,
               child: ResponsiveContainer(
                 child: Padding(
                   padding: const EdgeInsets.only(top: 86),
@@ -162,6 +198,7 @@ class _PortfolioPageState extends State<PortfolioPage> {
                   ),
                 ),
               ),
+              ),
             ),
             Positioned(
               top: 0,
@@ -175,9 +212,14 @@ class _PortfolioPageState extends State<PortfolioPage> {
               ),
             ),
             Positioned.fill(
-              child: PlayfulMascot(section: _mascotSection),
+              // Muted only during active scrolling; fully alive otherwise.
+              child: TickerMode(
+                enabled: !_scrolling,
+                child: PlayfulMascot(section: _mascotSection),
+              ),
             ),
           ],
+        ),
         ),
       ),
     ),
