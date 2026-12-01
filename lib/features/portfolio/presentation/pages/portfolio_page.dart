@@ -48,6 +48,7 @@ class _PortfolioPageState extends State<PortfolioPage>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _scrollController.addListener(_updateMascotSection);
     WidgetsBinding.instance.addPostFrameCallback((_) => _updateMascotSection());
   }
 
