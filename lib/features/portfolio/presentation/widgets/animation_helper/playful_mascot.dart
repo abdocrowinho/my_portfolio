@@ -1058,7 +1058,19 @@ class _MorphPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _MorphPainter oldDelegate) => true;
+  bool shouldRepaint(covariant _MorphPainter oldDelegate) =>
+      wobble != oldDelegate.wobble ||
+      hoverPhase != oldDelegate.hoverPhase ||
+      squish != oldDelegate.squish ||
+      color != oldDelegate.color ||
+      eyeOffset != oldDelegate.eyeOffset ||
+      mouthOpenness != oldDelegate.mouthOpenness ||
+      blink != oldDelegate.blink ||
+      winkRight != oldDelegate.winkRight ||
+      tilt != oldDelegate.tilt ||
+      stretch != oldDelegate.stretch ||
+      bodySize != oldDelegate.bodySize ||
+      facingAway != oldDelegate.facingAway;
 }
 
 class _Bubble {
