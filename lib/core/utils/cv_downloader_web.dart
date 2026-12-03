@@ -6,7 +6,7 @@ Future<void> downloadCv() {
       .resolve('assets/assets/documents/Abdelrahman_Osama_CV.pdf')
       .toString();
   html.AnchorElement(href: url)
-    ..download = 'Abdelrahman_Osama_CV.pdf'
+    ..download = 'Abdelrhman Osama _ Mobile Engineer.pdf'
     ..click();
   return Future.value();
 }
