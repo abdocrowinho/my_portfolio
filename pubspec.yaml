@@ -65,7 +65,7 @@ flutter:
   # the material Icons class.
   uses-material-design: true
   assets:
-    - assets/images/abdelrahman_portrait.png
+    - assets/images/abdelrahman_portrait.webp
     - assets/documents/Abdelrahman_Osama_CV.pdf
     - assets/social/whatsapp.png
     - assets/social/linkedin.png
