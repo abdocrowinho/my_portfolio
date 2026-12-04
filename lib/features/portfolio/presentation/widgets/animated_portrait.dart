@@ -71,9 +71,11 @@ class _PortraitFrame extends StatelessWidget {
       ),
       ClipOval(
         child: Image.asset(
-          'assets/images/abdelrahman_portrait.png',
+          'assets/images/abdelrahman_portrait.webp',
           width: 268,
           height: 268,
+          // Decode at 3x the 268 px box instead of the full source resolution.
+          cacheWidth: 804,
           fit: BoxFit.cover,
           alignment: const Alignment(0.12, -0.3),
         ),
