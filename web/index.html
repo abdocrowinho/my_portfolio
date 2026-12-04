@@ -34,6 +34,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#090D16">
 
+  <!-- Start the hero portrait download alongside the app instead of after it boots. -->
+  <link rel="preload" as="image" href="assets/assets/images/abdelrahman_portrait.webp" fetchpriority="high">
+
   <!-- Loading screen shown until Flutter draws its first frame: fine mint particles in
        3D depth that assemble into the site's "AO." mark inside a rotating ring, with "Loading".
        One small canvas + CSS (no images or libraries), about 6 KB. -->
